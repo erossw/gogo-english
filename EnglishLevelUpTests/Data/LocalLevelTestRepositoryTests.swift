@@ -2,21 +2,22 @@ import XCTest
 @testable import EnglishLevelUp
 
 final class LocalLevelTestRepositoryTests: XCTestCase {
-    func testDecodeSampleQuestionFromEmbeddedJSON() throws {
-        let json = """
-        [
-          {
-            "id": "lt_001",
-            "question": "sample?",
-            "options": ["a", "b", "c", "d"],
-            "answer": "a",
-            "difficulty": "beginner"
-          }
-        ]
-        """
-        let data = try XCTUnwrap(json.data(using: .utf8))
+    func testLevelTestQuestionsFileExistsAndDecodes() throws {
+        let currentFileURL = URL(fileURLWithPath: #filePath)
+        let repoRoot = currentFileURL
+            .deletingLastPathComponent()
+            .deletingLastPathComponent()
+            .deletingLastPathComponent()
+        let jsonURL = repoRoot
+            .appendingPathComponent("EnglishLevelUp")
+            .appendingPathComponent("Resources")
+            .appendingPathComponent("Content")
+            .appendingPathComponent("level_test_questions.json")
+
+        XCTAssertTrue(FileManager.default.fileExists(atPath: jsonURL.path))
+
+        let data = try Data(contentsOf: jsonURL)
         let decoded = try JSONDecoder().decode([LevelTestQuestion].self, from: data)
-        XCTAssertEqual(decoded.count, 1)
-        XCTAssertEqual(decoded.first?.difficulty, .beginner)
+        XCTAssertGreaterThanOrEqual(decoded.count, 10)
     }
 }

@@ -2,7 +2,7 @@ import Foundation
 
 enum AppError: LocalizedError {
     case contentLoadFailed(String)
-    case persistenceFailed(String)
+    case persistenceFailed
     case profileNotFound
 
     var errorDescription: String? {

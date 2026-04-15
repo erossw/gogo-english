@@ -3,6 +3,7 @@ import Observation
 
 @Observable
 final class OnboardingViewModel {
+    static let maxNicknameLength = 12
     var nickname = ""
     var isSaving = false
     var errorMessage: String?
@@ -14,7 +15,14 @@ final class OnboardingViewModel {
     }
 
     var canSubmit: Bool {
-        !nickname.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        let trimmed = nickname.trimmingCharacters(in: .whitespacesAndNewlines)
+        return !trimmed.isEmpty && trimmed.count <= Self.maxNicknameLength
+    }
+
+    func enforceNicknameLimit() {
+        if nickname.count > Self.maxNicknameLength {
+            nickname = String(nickname.prefix(Self.maxNicknameLength))
+        }
     }
 
     func submit() async -> Bool {

@@ -37,6 +37,14 @@ struct LevelTestView: View {
                         .frame(maxWidth: .infinity)
                     }
                     .buttonStyle(.bordered)
+                    .disabled(viewModel.selectedOption != nil)
+                }
+
+                if let feedback = viewModel.feedbackMessage {
+                    Text(feedback)
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle((viewModel.isCurrentSelectionCorrect ?? false) ? .green : .orange)
+                        .frame(maxWidth: .infinity, alignment: .leading)
                 }
 
                 Button(viewModel.isLastQuestion ? "Finish Test" : "Next") {

@@ -12,4 +12,8 @@ enum DependencyFactory {
     static func learningRecordRepository(context: ModelContext) -> any LearningRecordRepositoryProtocol {
         LocalLearningRecordRepository(context: context)
     }
+
+    static func wordRepository() -> any WordRepositoryProtocol {
+        LocalWordRepository()
+    }
 }

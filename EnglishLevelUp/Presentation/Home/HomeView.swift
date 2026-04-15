@@ -2,9 +2,11 @@ import SwiftUI
 
 struct HomeView: View {
     @State private var viewModel: HomeViewModel
+    private let onStartStudy: () -> Void
 
-    init(viewModel: HomeViewModel) {
+    init(viewModel: HomeViewModel, onStartStudy: @escaping () -> Void) {
         _viewModel = State(initialValue: viewModel)
+        self.onStartStudy = onStartStudy
     }
 
     var body: some View {
@@ -28,6 +30,11 @@ struct HomeView: View {
                     .clipShape(RoundedRectangle(cornerRadius: 12))
                 }
 
+                Button("Start Word Study") {
+                    onStartStudy()
+                }
+                .buttonStyle(.borderedProminent)
+
                 Text("Recent Learning")
                     .font(.headline)
 
@@ -36,7 +43,11 @@ struct HomeView: View {
                         Text(record.date.formatted(date: .abbreviated, time: .omitted))
                             .font(.caption)
                             .foregroundStyle(.secondary)
-                        Text("Words: \(record.studiedWordCount), Correct: \(record.correctCount)")
+                        if record.correctCount == 0 && record.incorrectCount == 0 {
+                            Text("Words Studied: \(record.studiedWordCount)")
+                        } else {
+                            Text("Words: \(record.studiedWordCount), Correct: \(record.correctCount)")
+                        }
                         Text("+\(record.earnedXP) XP, +\(record.earnedCoins) Coins")
                             .font(.footnote)
                             .foregroundStyle(.secondary)

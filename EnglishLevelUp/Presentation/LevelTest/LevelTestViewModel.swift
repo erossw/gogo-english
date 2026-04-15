@@ -29,6 +29,19 @@ final class LevelTestViewModel {
         return questions[currentIndex]
     }
 
+    var feedbackMessage: String? {
+        guard let question = currentQuestion, let selectedOption else { return nil }
+        if selectedOption == question.answer {
+            return "정답이에요!"
+        }
+        return "아쉬워요. 정답은 '\(question.answer)'예요."
+    }
+
+    var isCurrentSelectionCorrect: Bool? {
+        guard let question = currentQuestion, let selectedOption else { return nil }
+        return selectedOption == question.answer
+    }
+
     var isLastQuestion: Bool {
         currentIndex == questions.count - 1
     }

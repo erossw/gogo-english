@@ -5,16 +5,14 @@ struct RootView: View {
     @Environment(AppRouter.self) private var router
     @Environment(\.modelContext) private var modelContext
     @State private var didBootstrap = false
+    @State private var onboardingViewModel: OnboardingViewModel?
+    @State private var levelTestViewModel: LevelTestViewModel?
+    @State private var homeViewModel: HomeViewModel?
+    @State private var wordStudyViewModel: WordStudyViewModel?
 
     var body: some View {
-        NavigationStack(path: Binding(
-            get: { router.path },
-            set: { router.path = $0 }
-        )) {
-            destination(for: router.rootRoute)
-                .navigationDestination(for: AppRoute.self) { route in
-                    destination(for: route)
-                }
+        Group {
+            destination(for: router.currentRoute)
         }
         .task {
             await bootstrapIfNeeded()
@@ -23,44 +21,72 @@ struct RootView: View {
 
     @ViewBuilder
     private func destination(for route: AppRoute) -> some View {
-        switch route {
-        case .onboarding:
-            OnboardingView(
-                viewModel: OnboardingViewModel(
-                    userRepository: DependencyFactory.userRepository(context: modelContext)
-                )
-            ) {
-                router.push(.levelTest)
+        if !didBootstrap {
+            ProgressView("Preparing app...")
+        } else {
+            switch route {
+            case .onboarding:
+                if let onboardingViewModel {
+                    OnboardingView(viewModel: onboardingViewModel) {
+                        router.navigate(to: .levelTest)
+                    }
+                } else {
+                    ProgressView("Preparing onboarding...")
+                }
+            case .levelTest:
+                if let levelTestViewModel {
+                    LevelTestView(viewModel: levelTestViewModel) {
+                        router.navigate(to: .home)
+                    }
+                } else {
+                    ProgressView("Preparing level test...")
+                }
+            case .home:
+                if let homeViewModel {
+                    HomeView(viewModel: homeViewModel) {
+                        wordStudyViewModel?.startNewSession()
+                        router.navigate(to: .wordStudy)
+                    }
+                } else {
+                    ProgressView("Preparing home...")
+                }
+            case .wordStudy:
+                if let wordStudyViewModel {
+                    WordStudyView(viewModel: wordStudyViewModel) {
+                        router.navigate(to: .home)
+                    }
+                } else {
+                    ProgressView("Preparing study...")
+                }
             }
-        case .levelTest:
-            LevelTestView(
-                viewModel: LevelTestViewModel(
-                    userRepository: DependencyFactory.userRepository(context: modelContext),
-                    levelTestRepository: DependencyFactory.levelTestRepository()
-                )
-            ) {
-                router.reset(to: .home)
-            }
-        case .home:
-            HomeView(
-                viewModel: HomeViewModel(
-                    userRepository: DependencyFactory.userRepository(context: modelContext),
-                    recordRepository: DependencyFactory.learningRecordRepository(context: modelContext)
-                )
-            )
         }
     }
 
     private func bootstrapIfNeeded() async {
         guard !didBootstrap else { return }
-        didBootstrap = true
 
         let userRepository = DependencyFactory.userRepository(context: modelContext)
+        let recordRepository = DependencyFactory.learningRecordRepository(context: modelContext)
         let seedService = SeedService(
             userRepository: userRepository,
-            recordRepository: DependencyFactory.learningRecordRepository(context: modelContext)
+            recordRepository: recordRepository
         )
         await seedService.seedIfNeeded()
+
+        onboardingViewModel = OnboardingViewModel(userRepository: userRepository)
+        levelTestViewModel = LevelTestViewModel(
+            userRepository: userRepository,
+            levelTestRepository: DependencyFactory.levelTestRepository()
+        )
+        homeViewModel = HomeViewModel(
+            userRepository: userRepository,
+            recordRepository: recordRepository
+        )
+        wordStudyViewModel = WordStudyViewModel(
+            userRepository: userRepository,
+            recordRepository: recordRepository,
+            wordRepository: DependencyFactory.wordRepository()
+        )
 
         let profile = try? await userRepository.fetchProfile()
         let destination = StartRouteUseCase().resolveStartDestination(profile: profile)
@@ -68,5 +94,6 @@ struct RootView: View {
             hasProfile: destination != .onboarding,
             hasTestResult: destination == .home
         )
+        didBootstrap = true
     }
 }

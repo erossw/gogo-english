@@ -9,12 +9,11 @@ struct LevelTestUseCase {
     }
 
     func evaluate(answers: [LevelTestAnswer]) -> StudyLevel {
-        let beginnerScore = answers.filter { $0.difficulty == .beginner && $0.isCorrect }.count
         let intermediateScore = answers.filter { $0.difficulty == .intermediate && $0.isCorrect }.count
         let advancedScore = answers.filter { $0.difficulty == .advanced && $0.isCorrect }.count
 
         if advancedScore >= 2 { return .advanced }
         if intermediateScore >= 2 { return .intermediate }
-        return beginnerScore >= 3 ? .beginner : .beginner
+        return .beginner
     }
 }

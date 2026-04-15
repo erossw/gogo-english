@@ -1,6 +1,7 @@
 import Foundation
 import SwiftData
 
+@MainActor
 final class LocalLearningRecordRepository: LearningRecordRepositoryProtocol {
     private let context: ModelContext
 
@@ -43,5 +44,21 @@ final class LocalLearningRecordRepository: LearningRecordRepositoryProtocol {
             )
             try context.save()
         }
+    }
+
+    func appendRecord(_ record: LearningRecord) async throws {
+        context.insert(
+            LearningRecordModel(
+                id: record.id,
+                date: record.date,
+                studiedWordCount: record.studiedWordCount,
+                correctCount: record.correctCount,
+                incorrectCount: record.incorrectCount,
+                earnedXP: record.earnedXP,
+                earnedCoins: record.earnedCoins,
+                studyLevel: record.studyLevel.rawValue
+            )
+        )
+        try context.save()
     }
 }

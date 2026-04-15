@@ -1,33 +1,27 @@
 import Observation
-import SwiftUI
 
 enum AppRoute: Hashable {
     case onboarding
     case levelTest
     case home
+    case wordStudy
 }
 
 @Observable
 final class AppRouter {
-    var rootRoute: AppRoute = .onboarding
-    var path = NavigationPath()
+    var currentRoute: AppRoute = .onboarding
 
     func decideStartRoute(hasProfile: Bool, hasTestResult: Bool) {
         if !hasProfile {
-            reset(to: .onboarding)
+            navigate(to: .onboarding)
         } else if !hasTestResult {
-            reset(to: .levelTest)
+            navigate(to: .levelTest)
         } else {
-            reset(to: .home)
+            navigate(to: .home)
         }
     }
 
-    func push(_ route: AppRoute) {
-        path.append(route)
-    }
-
-    func reset(to route: AppRoute) {
-        rootRoute = route
-        path = NavigationPath()
+    func navigate(to route: AppRoute) {
+        currentRoute = route
     }
 }

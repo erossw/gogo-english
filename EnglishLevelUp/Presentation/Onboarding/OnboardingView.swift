@@ -20,6 +20,13 @@ struct OnboardingView: View {
                 .textFieldStyle(.roundedBorder)
                 .autocorrectionDisabled()
                 .textInputAutocapitalization(.never)
+                .onChange(of: viewModel.nickname) { _ in
+                    viewModel.enforceNicknameLimit()
+                }
+
+            Text("\(viewModel.nickname.count)/\(OnboardingViewModel.maxNicknameLength)")
+                .font(.caption)
+                .foregroundStyle(.secondary)
 
             Button(viewModel.isSaving ? "Saving..." : "Start Level Test") {
                 Task {

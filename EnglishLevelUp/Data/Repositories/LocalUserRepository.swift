@@ -1,6 +1,7 @@
 import Foundation
 import SwiftData
 
+@MainActor
 final class LocalUserRepository: UserRepositoryProtocol {
     private let context: ModelContext
 
@@ -42,6 +43,21 @@ final class LocalUserRepository: UserRepositoryProtocol {
         guard let profile = try await fetchProfile() else { throw AppError.profileNotFound }
         var updated = profile
         updated.hasCompletedLevelTest = true
+        try await saveProfile(updated)
+    }
+
+    func applyReward(xp: Int, coins: Int) async throws {
+        guard let profile = try await fetchProfile() else { throw AppError.profileNotFound }
+        var updated = profile
+        updated.currentXP += xp
+        updated.coins += coins
+
+        while updated.currentXP >= GameConstants.xpThreshold(for: updated.gameLevel) {
+            updated.currentXP -= GameConstants.xpThreshold(for: updated.gameLevel)
+            updated.gameLevel += 1
+            updated.coins += GameConstants.coinLevelUp
+        }
+
         try await saveProfile(updated)
     }
 }
