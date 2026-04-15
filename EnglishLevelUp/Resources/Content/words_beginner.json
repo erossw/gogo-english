@@ -1,0 +1,5 @@
+[
+  { "id": "w_b_001", "english": "apple", "korean": "사과", "level": "beginner", "imageName": "img_apple" },
+  { "id": "w_b_002", "english": "dog", "korean": "강아지", "level": "beginner", "imageName": "img_dog" },
+  { "id": "w_b_003", "english": "book", "korean": "책", "level": "beginner", "imageName": "img_book" }
+]

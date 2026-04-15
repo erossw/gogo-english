@@ -1,0 +1,5 @@
+[
+  { "id": "w_i_001", "english": "library", "korean": "도서관", "level": "intermediate", "imageName": "img_library" },
+  { "id": "w_i_002", "english": "delicious", "korean": "맛있는", "level": "intermediate", "imageName": "img_delicious" },
+  { "id": "w_i_003", "english": "careful", "korean": "신중한", "level": "intermediate", "imageName": "img_careful" }
+]
